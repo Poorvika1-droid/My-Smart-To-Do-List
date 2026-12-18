@@ -4,7 +4,9 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'flask-todo-app'
+        CONTAINER_NAME = 'todo-container'
         PYTHON = 'C:\\Users\\poorv\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        DOCKER = 'C:\\Users\\poorv\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
     }
 
     stages {
@@ -33,17 +35,24 @@ pipeline {
             }
         }
 
+        stage('Check Docker') {
+            steps {
+                bat '"%DOCKER%" version'
+                bat '"%DOCKER%" info'
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
+                bat '"%DOCKER%" build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
             }
         }
 
         stage('Deploy Container') {
             steps {
                 bat '''
-                docker rm -f todo-container 2>NUL
-                docker run -d --name todo-container -p 5000:5000 %IMAGE_NAME%:%BUILD_NUMBER%
+                    "%DOCKER%" rm -f %CONTAINER_NAME% 2>NUL
+                    "%DOCKER%" run -d --name %CONTAINER_NAME% -p 5000:5000 %IMAGE_NAME%:%BUILD_NUMBER%
                 '''
             }
         }
@@ -51,7 +60,7 @@ pipeline {
         stage('Health Check') {
             steps {
                 bat '''
-                powershell -NoProfile -Command "$ok=$false; for($i=0;$i -lt 20;$i++){ try { Invoke-WebRequest 'http://localhost:5000' -UseBasicParsing -TimeoutSec 2 | Out-Null; $ok=$true; break } catch { Start-Sleep -Seconds 2 } }; if(-not $ok){ docker logs todo-container; exit 1 }"
+                    "%PYTHON%" -c "import time, urllib.request, sys; url='http://localhost:5000'; success=False; exec('for i in range(20):\\n try:\\n  urllib.request.urlopen(url, timeout=2)\\n  success=True\\n  break\\n except Exception:\\n  time.sleep(2)'); print('Application is running!' if success else 'Application health check failed'); sys.exit(0 if success else 1)"
                 '''
             }
         }
@@ -59,10 +68,12 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Flask To-Do application deployed!'
+            echo 'SUCCESS: Flask To-Do application deployed successfully!'
+            echo 'Open http://localhost:5000 to access the application.'
         }
+
         failure {
-            echo 'FAILED: Check Jenkins Console Output.'
+            echo 'FAILED: Check Jenkins Console Output for the error.'
         }
     }
 }
