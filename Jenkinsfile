@@ -4,6 +4,7 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'flask-todo-app'
+        PYTHON = 'C:\\Users\\poorv\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
     }
 
     stages {
@@ -15,20 +16,20 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                bat 'py -3 -m pip install -r requirements.txt'
-                bat 'py -3 -m pip install pytest flake8'
+                bat '"%PYTHON%" -m pip install -r requirements.txt'
+                bat '"%PYTHON%" -m pip install pytest flake8'
             }
         }
 
         stage('Code Quality') {
             steps {
-                bat 'py -3 -m flake8 app.py test_app.py'
+                bat '"%PYTHON%" -m flake8 app.py test_app.py'
             }
         }
 
         stage('Run Tests') {
             steps {
-                bat 'py -3 -m pytest -v'
+                bat '"%PYTHON%" -m pytest -v'
             }
         }
 
