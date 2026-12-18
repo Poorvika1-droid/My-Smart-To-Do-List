@@ -2,10 +2,6 @@
 pipeline {
     agent any
 
-    options {
-        timestamps()
-    }
-
     environment {
         IMAGE_NAME = 'flask-todo-app'
     }
@@ -65,7 +61,7 @@ pipeline {
             echo 'SUCCESS: Flask To-Do application deployed!'
         }
         failure {
-            echo 'FAILED: Check the Jenkins Console Output.'
+            echo 'FAILED: Check Jenkins Console Output.'
         }
     }
 }
